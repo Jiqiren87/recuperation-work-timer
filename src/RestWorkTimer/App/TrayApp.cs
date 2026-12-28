@@ -195,10 +195,13 @@ public sealed class TrayApp : ApplicationContext
         }
 
         _mainOpen = true;
-        if (!_main.Visible)
+        _main.ShowInTaskbar = false;
+        if (_main.WindowState != FormWindowState.Normal)
         {
-            _main.Show();
+            _main.WindowState = FormWindowState.Normal;
         }
+
+        _main.Show();
 
         // Windows can hide top-level windows when the session locks without
         // updating WinForms' Visible property. Force the native window visible.

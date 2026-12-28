@@ -238,6 +238,47 @@ public sealed class MainForm : Form
         base.OnFormClosing(e);
     }
 
+    protected override void WndProc(ref Message m)
+    {
+        const int WM_SYSCOMMAND = 0x0112;
+        const int WM_SIZE = 0x0005;
+        const int WM_NCLBUTTONDBLCLK = 0x00A3;
+        const int SC_MINIMIZE = 0xF020;
+        const int SC_MAXIMIZE = 0xF030;
+        const int SIZE_MINIMIZED = 1;
+
+        if (m.Msg == WM_SYSCOMMAND)
+        {
+            var command = m.WParam.ToInt32() & 0xFFF0;
+            if (command == SC_MINIMIZE)
+            {
+                Hide();
+                UserHidden?.Invoke(this, EventArgs.Empty);
+                return;
+            }
+
+            if (command == SC_MAXIMIZE)
+            {
+                return;
+            }
+        }
+
+        if (m.Msg == WM_SIZE && m.WParam.ToInt32() == SIZE_MINIMIZED)
+        {
+            Hide();
+            UserHidden?.Invoke(this, EventArgs.Empty);
+            return;
+        }
+
+        // A fixed-size utility window should not maximize on title-bar double-click.
+        if (m.Msg == WM_NCLBUTTONDBLCLK)
+        {
+            return;
+        }
+
+        base.WndProc(ref m);
+    }
+
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);
